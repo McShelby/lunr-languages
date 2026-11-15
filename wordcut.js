@@ -725,10 +725,9 @@
       });
       return parts.join('/');
     } },
-    glob: { sync: function(pattern) {
-      var re = new RegExp('^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
-      return Object.keys(dataFiles).filter(function(f) { return re.test(f); });
-    } },
+    // every dictionary path a caller passes (init(path), addFiles) gives the built-in dictionary, as the
+    // 1.x bundle did: there are no other files to read, and the path is not matched as a pattern
+    glob: { sync: function() { return Object.keys(dataFiles); } },
     underscore: { clone: function(o) { return Array.isArray(o) ? o.slice() : Object.assign({}, o); } },
     util: {}
   };

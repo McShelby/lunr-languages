@@ -9,7 +9,8 @@
  *   installed with it, but not used here and not bundled
  * - wraps each lib/*.js module unchanged in a small module system, with shims for what it needs from Node and
  *   npm: fs, path and glob only serve the dictionary files (data/tdict-*.txt), which are built in, so it runs
- *   in browsers; underscore only provides clone(); util is unused
+ *   in browsers; glob gives them for every path, so a path passed to init() is ignored, as in 1.x;
+ *   underscore only provides clone(); util is unused
  * - the modules run in strict mode; dict.js assigns `words` and `defaultDict` without declaring them, so the
  *   wrapper declares them in the module's scope (they would otherwise become globals)
  * - writes wordcut.js, which exports wordcut (uninitialized, as before: lunr.th.js calls init()) to
@@ -128,10 +129,9 @@ function plugin(source) {
         '      });',
         '      return parts.join(\'/\');',
         '    } },',
-        '    glob: { sync: function(pattern) {',
-        '      var re = new RegExp(\'^\' + pattern.replace(/[.+?^${}()|[\\]\\\\]/g, \'\\\\$&\').replace(/\\*/g, \'.*\') + \'$\');',
-        '      return Object.keys(dataFiles).filter(function(f) { return re.test(f); });',
-        '    } },',
+        '    // every dictionary path a caller passes (init(path), addFiles) gives the built-in dictionary, as the',
+        '    // 1.x bundle did: there are no other files to read, and the path is not matched as a pattern',
+        '    glob: { sync: function() { return Object.keys(dataFiles); } },',
         '    underscore: { clone: function(o) { return Array.isArray(o) ? o.slice() : Object.assign({}, o); } },',
         '    util: {}',
         '  };',
